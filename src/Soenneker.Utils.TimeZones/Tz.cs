@@ -1,6 +1,4 @@
 using System;
-using System.Collections.Concurrent;
-using TimeZoneConverter;
 
 namespace Soenneker.Utils.TimeZones;
 
@@ -9,13 +7,11 @@ namespace Soenneker.Utils.TimeZones;
 /// </summary>
 public static class Tz
 {
-    private static readonly Lazy<TimeZoneInfo> _easternLazy = new(() => TZConvert.GetTimeZoneInfo("America/New_York"));
-    private static readonly Lazy<TimeZoneInfo> _centralLazy = new(() => TZConvert.GetTimeZoneInfo("America/Chicago"));
-    private static readonly Lazy<TimeZoneInfo> _mountainLazy = new(() => TZConvert.GetTimeZoneInfo("America/Boise"));
-    private static readonly Lazy<TimeZoneInfo> _pacificLazy = new(() => TZConvert.GetTimeZoneInfo("America/Los_Angeles"));
-    private static readonly Lazy<TimeZoneInfo> _arizonaLazy = new(() => TZConvert.GetTimeZoneInfo("America/Phoenix"));
-
-    private static readonly ConcurrentDictionary<string, TimeZoneInfo> _cache = new(StringComparer.Ordinal);
+    private static readonly Lazy<TimeZoneInfo> _easternLazy = new(() => TimeZoneInfo.FindSystemTimeZoneById("America/New_York"));
+    private static readonly Lazy<TimeZoneInfo> _centralLazy = new(() => TimeZoneInfo.FindSystemTimeZoneById("America/Chicago"));
+    private static readonly Lazy<TimeZoneInfo> _mountainLazy = new(() => TimeZoneInfo.FindSystemTimeZoneById("America/Boise"));
+    private static readonly Lazy<TimeZoneInfo> _pacificLazy = new(() => TimeZoneInfo.FindSystemTimeZoneById("America/Los_Angeles"));
+    private static readonly Lazy<TimeZoneInfo> _arizonaLazy = new(() => TimeZoneInfo.FindSystemTimeZoneById("America/Phoenix"));
 
     /// <summary>
     /// Gets the <see cref="TimeZoneInfo"/> for the Eastern Standard Time zone (EST), covering the east coast of the United States.
@@ -43,8 +39,8 @@ public static class Tz
     public static TimeZoneInfo Arizona => _arizonaLazy.Value;
 
     /// <summary>
-    /// Maps a CLDR time-zone ID (e.g. "America/Chicago") to one of the above,
-    /// or falls back to TZConvert if it’s not one of the five.
+    /// Resolves an IANA time-zone identifier using the time-zone data available to .NET.
+    /// Both America/Denver and America/Boise return <see cref="Mountain"/>.
     /// </summary>
     /// <param name="cldrTimeZoneId">The IANA/CLDR time-zone identifier to resolve.</param>
     /// <returns>A cached <see cref="TimeZoneInfo"/> for the identifier.</returns>
@@ -56,6 +52,6 @@ public static class Tz
         "America/Boise" => Mountain,
         "America/Los_Angeles" => Pacific,
         "America/Phoenix" => Arizona,
-        _ => _cache.GetOrAdd(cldrTimeZoneId, static id => TZConvert.GetTimeZoneInfo(id))
+        _ => TimeZoneInfo.FindSystemTimeZoneById(cldrTimeZoneId)
     };
 }

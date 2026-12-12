@@ -4,7 +4,7 @@
 [![](https://img.shields.io/github/actions/workflow/status/soenneker/soenneker.utils.timezones/codeql.yml?label=CodeQL&style=for-the-badge)](https://github.com/soenneker/soenneker.utils.timezones/actions/workflows/codeql.yml)
 
 # ![](https://user-images.githubusercontent.com/4441470/224455560-91ed3ee7-f510-4041-a8d2-3fc093025112.png) Soenneker.Utils.TimeZones
-Cached `TimeZoneInfo` access for common continental US zones and IANA/CLDR identifier resolution through TimeZoneConverter.
+Cached `TimeZoneInfo` access for common continental US zones and IANA/CLDR identifier resolution through `TimeZoneInfo.FindSystemTimeZoneById`.
 
 ## Installation
 
@@ -24,7 +24,7 @@ TimeZoneInfo pacific = Tz.Pacific;
 TimeZoneInfo arizona = Tz.Arizona;
 ```
 
-The properties are initialized lazily and then reused. They resolve these IANA zones through TimeZoneConverter:
+The properties are initialized lazily and then reused. They resolve these IANA zones through `TimeZoneInfo.FindSystemTimeZoneById`:
 
 | Property | Source identifier | Daylight saving time |
 | --- | --- | --- |
@@ -43,10 +43,8 @@ TimeZoneInfo zone = Tz.FromCldr("Europe/Paris");
 DateTimeOffset local = TimeZoneInfo.ConvertTime(instant, zone);
 ```
 
-The five built-in US zones return their shared property instances. `America/Denver` and `America/Boise` both return `Tz.Mountain`, whose source identifier is `America/Boise`. Other identifiers are resolved by `TZConvert.GetTimeZoneInfo` and cached by the exact input string.
+The five built-in US zones return their shared property instances. `America/Denver` and `America/Boise` both return `Tz.Mountain`, whose source identifier is `America/Boise`. .NET resolves and caches other identifiers using `TimeZoneInfo.FindSystemTimeZoneById`. Unknown identifiers throw `TimeZoneNotFoundException`.
 
-Unknown or unsupported identifiers throw the exception produced by TimeZoneConverter. The fallback cache has no eviction, so do not call `FromCldr` with an unbounded stream of user-controlled identifiers without validating or constraining them first.
-
-Time-zone rules come from the operating system and TimeZoneConverter mappings. They can change as governments and time-zone databases change; store the original zone identifier when future recalculation matters.
+Use IANA identifiers across platforms. Windows identifiers such as `Central Standard Time` may fail in Blazor WebAssembly or with invariant globalization. On Linux, ensure `tzdata` is installed. In Blazor WebAssembly, keep time-zone data enabled (`InvariantTimezone=false`).
 
 Call the static `Tz` members directly; no dependency-injection registration is required.
