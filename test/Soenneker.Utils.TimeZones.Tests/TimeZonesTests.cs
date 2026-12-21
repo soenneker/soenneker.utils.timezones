@@ -19,4 +19,14 @@ public class TimeZonesTests : HostedUnitTest
         Tz.Mountain.Should().NotBeNull();
         Tz.Pacific.Should().NotBeNull();
     }
+
+    [Test]
+    public void Cldr_aliases_and_fallback_preserve_zone_selection()
+    {
+        Tz.FromCldr("UTC").Should().BeSameAs(System.TimeZoneInfo.Utc);
+        Tz.FromCldr("America/Denver").Should().BeSameAs(Tz.Mountain);
+        Tz.FromCldr("America/Boise").Should().BeSameAs(Tz.Mountain);
+        Tz.FromCldr("America/Phoenix").Should().BeSameAs(Tz.Arizona);
+        Tz.FromCldr("Europe/Paris").Id.Should().Be(System.TimeZoneInfo.FindSystemTimeZoneById("Europe/Paris").Id);
+    }
 }

@@ -1,4 +1,5 @@
 using System;
+using System.Runtime.CompilerServices;
 
 namespace Soenneker.Utils.TimeZones;
 
@@ -44,14 +45,16 @@ public static class Tz
     /// </summary>
     /// <param name="cldrTimeZoneId">The IANA/CLDR time-zone identifier to resolve.</param>
     /// <returns>A cached <see cref="TimeZoneInfo"/> for the identifier.</returns>
+    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static TimeZoneInfo FromCldr(string cldrTimeZoneId) => cldrTimeZoneId switch
     {
+        "UTC" => TimeZoneInfo.Utc,
         "America/New_York" => Eastern,
         "America/Chicago" => Central,
         "America/Denver" => Mountain,
         "America/Boise" => Mountain,
         "America/Los_Angeles" => Pacific,
         "America/Phoenix" => Arizona,
-        _ => cldrTimeZoneId == "UTC" ? TimeZoneInfo.Utc : TimeZoneInfo.FindSystemTimeZoneById(cldrTimeZoneId)
+        _ => TimeZoneInfo.FindSystemTimeZoneById(cldrTimeZoneId)
     };
 }
