@@ -52,6 +52,6 @@ public static class Tz
         "America/Boise" => Mountain,
         "America/Los_Angeles" => Pacific,
         "America/Phoenix" => Arizona,
-        _ => TimeZoneInfo.FindSystemTimeZoneById(cldrTimeZoneId)
+        _ => cldrTimeZoneId == "UTC" ? TimeZoneInfo.Utc : TimeZoneInfo.FindSystemTimeZoneById(cldrTimeZoneId)
     };
 }
